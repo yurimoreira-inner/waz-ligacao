@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nexus · Squad</title>
+<meta name="theme-color" content="#0C120E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fustat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0C120E;--g:#0B8A3C;--gl:#38E07B;--sub:#4A5550;--line:#E0E6DF;--bg:#F6F8F4;--red:#E5383B}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;background:#0C120E}
+h1,h2{font-family:Fustat,Inter,sans-serif;margin:0}
+.scr{min-height:100dvh;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 28px) 24px calc(env(safe-area-inset-bottom) + 32px)}
+.scr.on{display:flex}
+.dark{color:#fff;background:radial-gradient(700px 500px at 50% 22%,rgba(56,224,123,.22),transparent 60%),radial-gradient(600px 600px at 100% 100%,rgba(11,138,60,.35),transparent 60%),linear-gradient(180deg,#13261B 0%,#0C120E 100%)}
+.light{background:radial-gradient(900px 520px at 88% -8%,rgba(56,224,123,.24),transparent 62%),radial-gradient(760px 520px at -12% 108%,rgba(11,138,60,.13),transparent 60%),var(--bg)}
+.col{width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center;text-align:center;flex:1}
+.sp{flex:1;min-height:20px}
+.av{position:relative;border-radius:50%}
+.av .img{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;transition:opacity .25s}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(56,224,123,.55);animation:ping 2.4s ease-out infinite}
+.glow{position:absolute;inset:-12px;border-radius:50%;border:3px solid var(--gl);box-shadow:0 0 50px rgba(56,224,123,.6);opacity:0;transition:opacity .2s}
+.speaking .glow{opacity:1}
+@keyframes ping{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+@keyframes wv{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+.btn{width:100%;max-width:380px;height:58px;border:0;border-radius:999px;font:700 18px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
+.btn.g{background:var(--gl);color:var(--ink);box-shadow:0 14px 40px rgba(56,224,123,.35)}
+.btn.k{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.5}
+.link{background:none;border:0;font:500 15px Inter,sans-serif;cursor:pointer;padding:8px}
+.cards{width:100%;display:flex;flex-direction:column;gap:8px;margin-top:22px}
+.card{display:flex;align-items:center;gap:10px;padding:12px 14px;text-align:left;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:15px;color:#D7E0DA}
+.card i{width:32px;height:32px;flex:none;border-radius:50%;background:rgba(56,224,123,.16);display:flex;align-items:center;justify-content:center}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#8FE8B2}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.08);font-size:15px}
+.status{height:24px;font-size:15px;font-weight:600;color:#B9F5D0;display:flex;align-items:center;gap:8px;justify-content:center}
+.wave{display:inline-flex;gap:3px;align-items:center;height:14px}.wave b{width:3px;border-radius:2px;background:var(--gl);animation:wv .9s ease-in-out infinite alternate}
+.cbtns{display:flex;gap:38px;justify-content:center}
+.cb{display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;font-size:14px;background:none;border:0;cursor:pointer;font-family:Inter}
+.cb span{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
+.cb.red span{background:var(--red);border-color:transparent}
+.cb.off span{background:#fff}.cb.off span svg *{stroke:var(--ink)}.cb.off span svg{fill:var(--ink)}
+.typebox{width:100%;max-width:420px;display:none;gap:8px;margin-top:14px}.typebox.on{display:flex}
+.typebox input{flex:1;height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;padding:0 14px;font:15px Inter}
+.typebox button{height:48px;padding:0 16px;border-radius:14px;border:0;background:var(--gl);font:600 15px Inter}
+.cap{min-height:44px;max-width:420px;font-size:15px;line-height:1.45;color:#C9D4CC;margin-top:14px}
+.glass{width:100%;background:rgba(255,255,255,.78);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.9);box-shadow:0 1px 2px rgba(12,18,14,.04),0 16px 44px rgba(12,18,14,.08);border-radius:22px;padding:20px;text-align:left}
+label.f{display:block;margin-top:16px}label.f:first-child{margin-top:0}
+label.f b{display:flex;align-items:center;gap:8px;font-size:15px}
+label.f input{margin-top:8px;width:100%;height:52px;border-radius:14px;background:#fff;border:1px solid var(--line);padding:0 14px;font:15px Inter;color:var(--ink)}
+.drop{margin-top:18px;border-radius:18px;border:2px dashed #B7C9BC;background:rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 16px;text-align:center;cursor:pointer}
+.files{margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.files div{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:#fff;border:1px solid var(--line)}
+.err{color:var(--red);font-size:14px;margin-top:8px;min-height:20px}
+.fact{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-top:1px solid rgba(12,18,14,.07);font-size:15px}.fact:first-child{border-top:0}
+.fact span{color:var(--sub)}.fact b{text-align:right}
+</style>
+</head>
+<body>
+<!-- 1. ANTESSALA -->
+<section class="scr dark on" id="s-ante"><div class="col">
+  <div style="opacity:.9"><svg role="img" aria-label="Squad.com" width="96" height="17" viewBox="0 0 1351.52 243.883" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill="#FFFFFF" d="M62.827 198.817c-32.341 0-57.525-13.255-62.827-41.884l28.895-9.014c3.181 17.762 17.23 25.979 34.462 25.979 17.496 0 27.57-7.422 27.57-19.351 0-12.99-12.46-16.171-28.1-18.822l-11.93-1.855c-22.797-3.712-47.98-10.074-47.98-43.74 0-26.51 23.063-45.066 56.995-45.066 35.522 0 56.199 20.147 58.055 46.656h-30.75c-1.061-11.93-10.074-21.472-27.57-21.472-15.11 0-25.45 6.362-25.45 18.29 0 11.93 11.93 15.111 26.245 17.497l13.52 2.386c25.183 3.976 48.246 11.929 48.246 43.475 0 28.099-22.533 46.921-59.38 46.921m457.458 0c-38.969 0-70.515-33.932-70.515-76.611 0-42.945 31.546-77.142 70.515-77.142 21.737 0 39.763 9.808 51.958 25.184V47.715h31.811v148.451h-31.811v-22.533c-12.195 15.641-30.221 25.184-51.958 25.184m7.157-29.69c24.919 0 44.801-18.822 44.801-47.187s-19.882-47.186-44.801-47.186c-24.653 0-44.27 18.822-44.27 47.452 0 28.099 19.617 46.921 44.27 46.921m163.121 29.692c-38.969 0-70.515-33.932-70.515-76.612 0-42.945 31.546-77.141 70.515-77.141 21.737 0 39.763 9.808 51.958 25.183V0h31.811v196.168h-31.811v-22.533c-12.195 15.64-30.221 25.184-51.958 25.184m7.157-29.691c24.919 0 44.801-18.821 44.801-47.186s-19.882-47.186-44.801-47.186c-24.653 0-44.27 18.821-44.27 47.451 0 28.1 19.617 46.921 44.27 46.921m209.687 27.037c-47.451 0-77.671-36.053-77.671-76.877 0-42.68 32.871-76.876 74.755-76.876 38.174 0 65.478 24.653 70.78 58.585h-32.076c-5.567-17.496-18.822-28.895-38.173-28.895-23.328 0-41.885 19.087-41.885 46.921 0 26.244 17.231 47.717 46.126 47.717 7.688 0 16.701-1.591 26.244-5.302l34.462-12.99 9.278 28.1-30.75 11.929c-12.46 4.772-27.835 7.688-41.09 7.688m158.082 2.652c-43.21 0-78.466-34.197-78.466-76.877s35.256-76.876 78.466-76.876 78.2 34.197 78.2 76.876-34.99 76.877-78.2 76.877m0-29.69c24.65 0 44.8-19.087 44.8-47.187s-20.15-47.186-44.8-47.186c-24.92 0-45.33 19.087-45.33 47.186 0 28.1 20.41 47.187 45.33 47.187m117.7 27.039h-31.81V47.715h31.81v16.7c8.22-11.398 20.68-19.351 37.91-19.351 19.09 0 33.4 9.013 40.82 24.653 7.96-14.314 22.54-24.653 43.21-24.653 28.37 0 46.39 19.352 46.39 51.693v99.409h-31.81V105.77c0-20.147-10.07-29.69-24.92-29.69-15.9 0-27.3 12.194-27.3 32.076v88.01h-32.08V105.77c0-20.147-9.8-29.69-24.91-29.69-15.91 0-27.31 12.194-27.31 32.076z"/><circle cx="805.879" cy="180.26" r="15.905" fill="#FFFFFF"/><path fill="#FFFFFF" d="M200.41 198.817c-38.969 0-70.515-33.932-70.515-76.611 0-42.945 31.546-77.142 70.515-77.142 21.737 0 39.763 9.808 51.958 25.184V47.715h31.811v196.168h-31.811v-70.25c-12.195 15.641-30.221 25.184-51.958 25.184m7.157-29.69c24.919 0 44.801-18.822 44.801-47.187s-19.882-47.186-44.801-47.186c-24.653 0-44.27 18.822-44.27 47.452 0 28.099 19.617 46.921 44.27 46.921m194.473-48.049V47.719h31.827v148.177h-29.685V166.8c-8.109 19.859-25.094 32.021-49.883 32.021-37.029 0-53.861-22.322-53.861-59.116V47.719h31.827v84.443c0 25.401 9.64 37.101 30.144 37.101 23.106 0 39.631-16.78 39.631-48.185"/></svg></div>
+  <div class="sp"></div>
+  <div class="av" style="width:150px;height:150px"><span class="ring"></span><span class="ring" style="animation-delay:1.2s"></span><div class="img"><img src="nexus.jpg" alt="Nexus"></div></div>
+  <div style="margin-top:18px;font-size:15px;color:#8FE8B2;font-weight:600">Nexus · seu estrategista de crescimento</div>
+  <h1 style="margin-top:14px;font-size:30px;line-height:1.12;font-weight:800">Fale com o Nexus e saia com o plano para o seu negócio crescer.</h1>
+  <div class="eyebrow" style="margin-top:26px">Como funciona</div>
+  <div class="cards" style="margin-top:12px">
+    <div class="card"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38E07B" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></i>Fale do seu jeito, como numa ligação.</div>
+    <div class="card"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38E07B" stroke-width="2.2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></svg></i>O Nexus mostra onde seu negócio trava.</div>
+    <div class="card"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38E07B" stroke-width="2.2" stroke-linecap="round"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/></svg></i>Você aprova o plano e a gente executa.</div>
+  </div>
+  <div class="sp"></div>
+  <button class="btn g" id="startBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="#0C120E"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z"/></svg>Começar agora</button>
+  <div style="margin-top:12px;font-size:13px;color:#8A988F">Vamos pedir acesso ao seu microfone.</div>
+  <div class="err" id="anteErr"></div>
+</div></section>
+
+<!-- 2. LIGAÇÃO -->
+<section class="scr dark" id="s-call"><div class="col">
+  <div class="pill"><b style="font-weight:600">Nexus</b><span style="width:4px;height:4px;border-radius:50%;background:#7E8C84"></span><span id="timer" style="color:#8FE8B2;font-variant-numeric:tabular-nums">0:00</span></div>
+  <div class="sp"></div>
+  <div class="av" id="avatar" style="width:220px;height:220px"><span class="glow"></span><div class="img"><img id="imgOuve" src="nexus-ouve.jpg" alt="Nexus"><img id="imgFala" src="nexus-fala.jpg" alt="" style="opacity:0"></div></div>
+  <h1 style="margin-top:34px;font-size:30px;font-weight:700;line-height:1.15">Me conta do seu negócio.</h1>
+  <div class="status" id="status" style="margin-top:14px">Conectando…</div>
+  <div class="cap" id="cap"></div>
+  <div class="typebox" id="typebox"><input id="typeIn" placeholder="Digite sua resposta"><button id="typeSend">Enviar</button></div>
+  <div class="sp"></div>
+  <div class="cbtns">
+    <button class="cb" id="spkBtn"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>Áudio</button>
+    <button class="cb red" id="endBtn"><span><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M2.5 14.5c5.5-5 13.5-5 19 0l-2.6 2.6-3.6-1.7v-2.4c-2.3-.8-4.3-.8-6.6 0v2.4l-3.6 1.7z"/></svg></span>Encerrar</button>
+    <button class="cb" id="muteBtn"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></span>Silenciar</button>
+  </div>
+</div></section>
+
+<!-- 3. MATERIAIS -->
+<section class="scr light" id="s-mat"><div class="col" style="text-align:left;align-items:stretch">
+  <div class="eyebrow" style="color:var(--g)">Antes do seu plano</div>
+  <h1 style="margin-top:8px;font-size:32px;line-height:1.1;font-weight:800">Mostre o seu negócio para o Nexus.</h1>
+  <p style="margin:10px 0 0;color:var(--sub);font-size:16px;line-height:1.5">Quanto mais o Nexus vê do seu negócio, mais certeiro fica o plano.</p>
+  <div class="glass" style="margin-top:22px">
+    <label class="f"><b>Instagram</b><input id="inIg" inputmode="url" autocomplete="off" placeholder="Cole o link do seu perfil ou @usuario"></label>
+    <label class="f"><b>Site</b><input id="inSite" inputmode="url" autocomplete="off" placeholder="Cole o link do seu site"></label>
+    <label class="f"><b>Google Meu Negócio</b><input id="inGoogle" inputmode="url" autocomplete="off" placeholder="Cole o link da sua página no Google"></label>
+    <div class="drop" id="drop"><div style="width:48px;height:48px;border-radius:50%;background:#E6F8EC;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B8A3C" stroke-width="2.2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div><b>Envie seus arquivos</b><span style="font-size:14px;color:var(--sub)">Planilhas, tabela de preços, relatórios, fotos.</span><input type="file" id="fileIn" multiple hidden></div>
+    <div class="files" id="files"></div>
+  </div>
+  <div style="margin-top:14px;font-size:14px;color:var(--sub)">A gente só lê. Nada é publicado sem você aprovar.</div>
+  <div class="err" id="matErr"></div>
+  <div class="sp"></div>
+  <button class="btn k" id="matBtn" style="align-self:center">Montar meu plano →</button>
+  <button class="link" id="skipBtn" style="align-self:center;color:var(--sub)">Pular por agora</button>
+</div></section>
+
+<!-- 4. FIM -->
+<section class="scr light" id="s-fim"><div class="col" style="text-align:left;align-items:stretch">
+  <div class="av" style="width:72px;height:72px;align-self:flex-start"><div class="img" style="box-shadow:none"><img src="nexus.jpg" alt="Nexus"></div></div>
+  <h1 style="margin-top:16px;font-size:30px;line-height:1.12;font-weight:800" id="fimTitle">Recebi tudo.</h1>
+  <p style="margin:10px 0 0;color:var(--sub);font-size:16px;line-height:1.5">O Nexus está montando o seu diagnóstico. Você recebe tudo no seu WhatsApp.</p>
+  <div class="eyebrow" style="color:var(--sub);margin-top:24px">O que eu entendi</div>
+  <div class="glass" style="margin-top:10px;padding:8px 18px" id="facts"></div>
+</div></section>
+
+<audio id="outAudio" playsinline autoplay hidden></audio>
+<script src="app.js" data-endpoint="https://eixodziurjftvemvbxof.supabase.co/functions/v1/nexus-api"></script>
+</body>
+</html>
