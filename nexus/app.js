@@ -242,25 +242,53 @@
       });
     }).catch(function () { row.lastChild.textContent = 'falhou, tente de novo'; row.lastChild.style.color = '#E5383B'; });
   }
+  // Cartão WhatsApp (opcional; código ainda de exemplo nesta fase)
+  var waNumero = '', waAutorizado = false;
+  $('waHead').onclick = function () { var b = $('waBody'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; };
+  $('waGerar').onclick = function () {
+    waNumero = $('waNum').value.trim(); waAutorizado = $('waOk').checked;
+    if (!waNumero || !waAutorizado) { $('matErr').textContent = !waNumero ? 'Coloque o seu número de WhatsApp.' : 'Falta autorizar a leitura para gerar o código.'; return; }
+    $('matErr').textContent = '';
+    var a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', c = '';
+    for (var i = 0; i < 8; i++) { c += a[Math.floor(Math.random() * a.length)]; if (i === 3) c += '-'; }
+    $('waCode').textContent = c;
+    $('waS0').style.display = 'none'; $('waS1').style.display = 'block';
+    track('wa_codigo_gerado');
+  };
+  $('waColei').onclick = function () { $('waS1').style.display = 'none'; $('waS2').style.display = 'block'; track('wa_colou_codigo'); };
+
   $('matBtn').onclick = function () {
     var b = this; b.disabled = true;
-    post('/materiais', { instagram: $('inIg').value.trim(), site: $('inSite').value.trim(), google: $('inGoogle').value.trim(), arquivos: arquivos })
+    post('/materiais', { instagram: $('inIg').value.trim(), site: $('inSite').value.trim(), google: $('inGoogle').value.trim(), wa_numero: waNumero, wa_autorizado: waAutorizado, arquivos: arquivos })
       .then(function () { track('materiais_enviados'); fim(); })
       .catch(function () { b.disabled = false; $('matErr').textContent = 'Não consegui salvar agora. Tente de novo.'; });
   };
   $('skipBtn').onclick = function () { track('materiais_pulou'); fim(); };
 
   // ---------- fim ----------
-  var ROTULOS = [['negocio', 'Negócio'], ['o_que_vende', 'O que vende'], ['cidade', 'Cidade'], ['clientes_ativos', 'Clientes hoje'], ['ticket_medio', 'Ticket médio'], ['faturamento_mes', 'Faturamento'], ['lucro_mes', 'Lucro'], ['como_chega_cliente', 'Como chega cliente'], ['meta', 'Meta'], ['prazo_meta', 'Prazo'], ['gargalo', 'O que trava'], ['tempo_disponivel', 'Seu tempo']];
+  var ROTULOS = [['negocio', 'Negócio'], ['o_que_vende', 'O que vende'], ['cidade', 'Cidade'], ['clientes_ativos', 'Clientes hoje'], ['ticket_medio', 'Ticket médio'], ['plano', 'Plano'], ['retencao', 'Retenção'], ['motivo_saida', 'Por que saem'], ['faturamento_mes', 'Faturamento'], ['custos', 'Custos'], ['funcionarios', 'Equipe'], ['lucro_mes', 'Sobra por mês'], ['capacidade', 'Capacidade'], ['como_chega_cliente', 'Como chega cliente'], ['leads_mes', 'Interessados/mês'], ['investimento_trafego', 'Já investiu em anúncio'], ['instagram', 'Instagram'], ['meta', 'Meta'], ['prazo_meta', 'Prazo'], ['gargalo', 'O que trava'], ['ja_tentou', 'Já tentou'], ['tempo_disponivel', 'Seu tempo']];
+  function brl(v) { var n = parseFloat(String(v).replace(/[^\d,.]/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.')); return isNaN(n) ? null : n; }
+  function card(t, s) {
+    var d = document.createElement('div'); d.className = 'card'; d.style.display = 'block'; d.style.padding = '14px 16px';
+    d.innerHTML = '<b style="display:block;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:#8FE8B2"></b><span style="display:block;margin-top:4px;font-size:15px;color:#fff;line-height:1.45"></span>';
+    d.firstChild.textContent = t; d.lastChild.textContent = s; return d;
+  }
   function fim() {
     var nome = (contexto.nome || '').split(' ')[0];
-    $('fimTitle').textContent = nome ? 'Recebi tudo, ' + nome + '.' : 'Recebi tudo.';
+    $('fimTitle').textContent = nome ? nome + ', aqui está a minha leitura.' : 'Aqui está a minha leitura.';
+    $('fimSub').textContent = (resumo && resumo.resumo) ? resumo.resumo : 'Com o que você me contou e os materiais que enviar, o plano sai em cima de números reais, não de achismo.';
+    var rev = $('revCards'); rev.innerHTML = '';
+    var garg = (resumo && resumo.gargalo_principal) || contexto.gargalo;
+    if (garg) rev.appendChild(card('O gargalo', garg));
+    var lucro = brl(contexto.lucro_mes), meta = brl((resumo && resumo.meta) || contexto.meta);
+    if (lucro && meta && meta > lucro) rev.appendChild(card('A distância até a meta', 'Entre o que sobra hoje e a sua meta faltam R$ ' + (meta - lucro).toLocaleString('pt-BR') + ' por mês' + (contexto.prazo_meta ? ', em ' + contexto.prazo_meta : '') + '.'));
+    else if (meta) rev.appendChild(card('A meta', 'R$ ' + meta.toLocaleString('pt-BR') + ' por mês' + (contexto.prazo_meta ? ' em ' + contexto.prazo_meta : '') + '.'));
+    if (contexto.retencao) rev.appendChild(card('Retenção', contexto.retencao));
+    if (contexto.capacidade) rev.appendChild(card('Capacidade', contexto.capacidade));
     var box = $('facts'); box.innerHTML = '';
-    var linhas = ROTULOS.filter(function (r) { return contexto[r[0]]; });
-    if (!linhas.length && resumo && resumo.resumo) linhas = [['__r', 'Resumo']];
-    linhas.forEach(function (r) {
+    ROTULOS.filter(function (r) { return contexto[r[0]]; }).forEach(function (r) {
       var d = document.createElement('div'); d.className = 'fact';
-      d.innerHTML = '<span></span><b></b>'; d.firstChild.textContent = r[1]; d.lastChild.textContent = r[0] === '__r' ? resumo.resumo : contexto[r[0]];
+      d.innerHTML = '<span></span><b></b>'; d.firstChild.textContent = r[1]; d.lastChild.textContent = contexto[r[0]];
       box.appendChild(d);
     });
     if (!box.children.length) box.innerHTML = '<div class="fact"><span>Tudo certo</span><b>A gente segue com o que você enviou.</b></div>';

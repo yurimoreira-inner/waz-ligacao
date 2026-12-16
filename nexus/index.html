@@ -57,6 +57,7 @@ label.f input{margin-top:8px;width:100%;height:52px;border-radius:14px;backgroun
 .err{color:var(--red);font-size:14px;margin-top:8px;min-height:20px}
 .fact{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-top:1px solid rgba(12,18,14,.07);font-size:15px}.fact:first-child{border-top:0}
 .fact span{color:var(--sub)}.fact b{text-align:right}
+.dark .fact{border-top-color:rgba(255,255,255,.1)}.dark .fact span{color:#9FB0A5}.dark .fact b{color:#fff}
 </style>
 </head>
 <body>
@@ -108,6 +109,43 @@ label.f input{margin-top:8px;width:100%;height:52px;border-radius:14px;backgroun
     <div class="drop" id="drop"><div style="width:48px;height:48px;border-radius:50%;background:#E6F8EC;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B8A3C" stroke-width="2.2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div><b>Envie seus arquivos</b><span style="font-size:14px;color:var(--sub)">Planilhas, tabela de preços, relatórios, fotos.</span><input type="file" id="fileIn" multiple hidden></div>
     <div class="files" id="files"></div>
   </div>
+
+  <div class="glass" style="margin-top:14px">
+    <button id="waHead" style="all:unset;display:flex;width:100%;align-items:center;gap:12px;cursor:pointer">
+      <div style="width:44px;height:44px;flex:none;border-radius:50%;background:#E6F8EC;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0B8A3C"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2m0 2a8 8 0 1 1-4.2 14.8l-.5-.3-2.8.7.8-2.7-.3-.5A8 8 0 0 1 12 4m-3 4.2c-.2 0-.5 0-.7.3-.2.3-.9.9-.9 2.2s1 2.6 1.1 2.7c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3l-2-1c-.3-.1-.5-.2-.7.1l-1 1.2c-.2.2-.3.2-.6.1-.3-.2-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.1c-.2-.5-.4-.5-.7-.5z"/></svg></div>
+      <span style="flex:1"><b style="display:block;font-size:16px">Conectar meu WhatsApp</b><span style="font-size:13px;color:var(--sub)">Só leitura, para entender suas vendas</span></span>
+      <span style="flex:none;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:#EFF3F0;color:var(--sub)">Opcional</span>
+    </button>
+    <div id="waBody" style="display:none">
+      <div style="margin-top:16px;border-radius:16px;background:#13261B;color:#fff;padding:18px">
+        <b style="font-size:15px">É nas conversas que o diagnóstico fica preciso.</b>
+        <div style="margin-top:6px;font-size:13px;color:#C9D4CC">Elas mostram o que nenhum formulário mostra:</div>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:7px;font-size:14px;color:#D7E0DA">
+          <span>✓ Em que ponto o cliente desiste</span>
+          <span>✓ Qual objeção mais trava a venda</span>
+          <span>✓ Quanto tempo ele espera por resposta</span>
+        </div>
+      </div>
+      <div id="waS0">
+        <label class="f" style="margin-top:16px"><b>Seu número de WhatsApp</b><input id="waNum" inputmode="tel" autocomplete="off" placeholder="+55 (27) 99999-9999"></label>
+        <label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;color:var(--sub);cursor:pointer"><input type="checkbox" id="waOk" style="margin-top:3px">Autorizo o Nexus a ler minhas conversas só para o diagnóstico.</label>
+        <button class="btn k" id="waGerar" style="height:50px;font-size:16px;margin-top:14px">Gerar código de conexão</button>
+      </div>
+      <div id="waS1" style="display:none">
+        <div style="margin-top:16px;text-align:center;border:1px solid var(--line);border-radius:16px;background:#fff;padding:16px">
+          <div style="font:800 26px Fustat,Inter;letter-spacing:3px" id="waCode">----</div>
+          <div style="font-size:12px;color:var(--sub);margin-top:4px">Código de exemplo. Vale por alguns minutos.</div>
+        </div>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--sub)">
+          <span><b style="color:var(--ink)">1</b> · Abra o WhatsApp e vá em Dispositivos conectados</span>
+          <span><b style="color:var(--ink)">2</b> · Toque em Conectar com número de telefone</span>
+          <span><b style="color:var(--ink)">3</b> · Cole o código acima</span>
+        </div>
+        <button class="btn k" id="waColei" style="height:50px;font-size:16px;margin-top:14px">Já colei o código</button>
+      </div>
+      <div id="waS2" style="display:none;margin-top:16px;border-radius:16px;background:#E6F8EC;color:#0B6A30;padding:14px 16px;font-size:14px"><b>Pedido registrado.</b> A leitura das conversas entra em preparação e a gente te avisa. Nada é publicado, é só leitura.</div>
+    </div>
+  </div>
   <div style="margin-top:14px;font-size:14px;color:var(--sub)">A gente só lê. Nada é publicado sem você aprovar.</div>
   <div class="err" id="matErr"></div>
   <div class="sp"></div>
@@ -115,13 +153,16 @@ label.f input{margin-top:8px;width:100%;height:52px;border-radius:14px;backgroun
   <button class="link" id="skipBtn" style="align-self:center;color:var(--sub)">Pular por agora</button>
 </div></section>
 
-<!-- 4. FIM -->
-<section class="scr light" id="s-fim"><div class="col" style="text-align:left;align-items:stretch">
-  <div class="av" style="width:72px;height:72px;align-self:flex-start"><div class="img" style="box-shadow:none"><img src="nexus.jpg" alt="Nexus"></div></div>
-  <h1 style="margin-top:16px;font-size:30px;line-height:1.12;font-weight:800" id="fimTitle">Recebi tudo.</h1>
-  <p style="margin:10px 0 0;color:var(--sub);font-size:16px;line-height:1.5">O Nexus está montando o seu diagnóstico. Você recebe tudo no seu WhatsApp.</p>
-  <div class="eyebrow" style="color:var(--sub);margin-top:24px">O que eu entendi</div>
-  <div class="glass" style="margin-top:10px;padding:8px 18px" id="facts"></div>
+<!-- 4. REVELAÇÃO -->
+<section class="scr dark" id="s-fim"><div class="col" style="text-align:left;align-items:stretch">
+  <div class="av" style="width:72px;height:72px;align-self:flex-start"><div class="img"><img src="nexus.jpg" alt="Nexus"></div></div>
+  <div class="eyebrow" style="margin-top:18px">A leitura do Nexus</div>
+  <h1 style="margin-top:10px;font-size:31px;line-height:1.14;font-weight:800" id="fimTitle">Sua leitura está pronta.</h1>
+  <p style="margin:12px 0 0;color:#C9D4CC;font-size:16px;line-height:1.55" id="fimSub"></p>
+  <div class="cards" id="revCards"></div>
+  <div class="eyebrow" style="margin-top:26px">O que eu entendi</div>
+  <div style="margin-top:10px;padding:4px 16px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)" id="facts"></div>
+  <p style="margin:18px 0 4px;color:#9FB0A5;font-size:14px">O próximo passo é o plano completo em cima dessa leitura.</p>
 </div></section>
 
 <audio id="outAudio" playsinline autoplay hidden></audio>
