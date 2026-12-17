@@ -109,7 +109,23 @@
       chain = chain.then(function () { return ev.data instanceof Blob ? ev.data.text() : ev.data; })
         .then(function (txt) { if (ws === mine) handle(JSON.parse(txt)); }).catch(function () {});
     };
-    mine.onclose = function () { if (ws !== mine || !active || closing) return; reconnect(); };
+    mine.onclose = function (ev) {
+      if (ws !== mine || !active || closing) return;
+      if (!startedAt) { // nunca conectou: volta para a antessala com aviso, sem fingir ligação
+        var motivo = /credit|quota|billing/i.test(ev.reason || '') ? 'indisponivel_creditos' : 'nao_conectou';
+        track('ligacao_indisponivel', { code: ev.code, reason: String(ev.reason || '').slice(0, 120) });
+        active = false; clearInterval(timerIv);
+        try { micStream && micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        try { micCtx && micCtx.close(); } catch (e) {}
+        stopPlayback(); show('s-ante');
+        var btn = $('startBtn'); btn.disabled = false;
+        $('anteErr').textContent = motivo === 'indisponivel_creditos'
+          ? 'O Nexus está indisponível neste momento. Tente de novo mais tarde.'
+          : 'Não consegui conectar a ligação agora. Tente de novo em instantes.';
+        return;
+      }
+      reconnect();
+    };
   }
   function reconnect() {
     if (reconnecting || !active) return;
