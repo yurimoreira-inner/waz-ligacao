@@ -294,4 +294,144 @@
     if (!box.children.length) box.innerHTML = '<div class="fact"><span>Tudo certo</span><b>A gente segue com o que você enviou.</b></div>';
     show('s-fim');
   }
+
+  // ---------- etapa 4 em diante: caminhos, plano, campanha, peças ----------
+  var plano = null, caminhoSel = 0;
+  function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function factRow(a, b2) { return '<div class="fact"><span>' + esc(a) + '</span><b>' + esc(b2) + '</b></div>'; }
+
+  function fetchPlano(ajuste, btn, depois) {
+    var label = btn.textContent;
+    btn.disabled = true; btn.textContent = ajuste ? 'Montando a nova estratégia…' : 'Montando os seus caminhos…';
+    post('/plano', ajuste ? { ajuste: ajuste } : {}).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.plano) throw new Error(d.error || 'vazio');
+      plano = d.plano; btn.disabled = false; btn.textContent = label;
+      track(ajuste ? 'plano_ajustado' : 'plano_gerado'); depois();
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = label;
+      var alvo = $('planoErr').closest('.scr').classList.contains('on') ? 'planoErr' : 'campErr';
+      $(alvo).textContent = 'Não consegui montar agora. Tente de novo em instantes.';
+      track('plano_erro', { msg: String(e && e.message) });
+    });
+  }
+
+  function rEscolha() {
+    var box = $('camCards'); box.innerHTML = '';
+    (plano.caminhos || []).slice(0, 3).forEach(function (c, i) {
+      var rec = /recomendado/i.test(c.selo || '');
+      var d = el('<div class="cam' + (rec ? ' rec' : '') + '"><span class="selo">' + esc(c.selo) + '</span>' +
+        '<div style="font:800 20px Fustat,Inter;margin-top:10px">' + esc(c.titulo) + '</div>' +
+        '<div style="margin-top:6px;font-size:14px;color:var(--sub);line-height:1.45">' + esc(c.descricao) + '</div>' +
+        '<div style="margin-top:12px">' + factRow('Potencial', c.potencial) + factRow('Prazo', c.prazo) + factRow('Seu tempo', c.tempo_dono) + '</div></div>');
+      d.onclick = function () { caminhoSel = i; sel(); };
+      box.appendChild(d);
+      if (rec) caminhoSel = i;
+    });
+    function sel() {
+      Array.prototype.forEach.call(box.children, function (n, i) { n.classList.toggle('sel', i === caminhoSel); });
+      var c = plano.caminhos[caminhoSel]; $('escolherBtn').textContent = 'Escolher ' + c.titulo + ' →';
+    }
+    sel(); show('s-escolha'); track('viu_caminhos');
+  }
+  $('revBtn').onclick = function () { $('planoErr').textContent = ''; fetchPlano('', this, rEscolha); };
+  $('escolherBtn').onclick = function () { track('escolheu_caminho', { caminho: plano.caminhos[caminhoSel].titulo }); rPlano(); };
+
+  function rPlano() {
+    $('planoEyebrow').textContent = 'Seu plano · ' + plano.caminhos[caminhoSel].titulo;
+    var box = $('fases'); box.innerHTML = '';
+    (plano.plano.fases || []).forEach(function (f, i) {
+      box.appendChild(el('<div class="glass"><div style="display:flex;gap:12px;align-items:baseline"><span style="font:800 15px Inter;color:var(--g)">' + (i + 1) + '</span><div><b style="font-size:16px">' + esc(f.nome) + '</b><div style="margin-top:2px;font-size:14px;color:var(--sub)">' + esc(f.objetivo) + '</div></div></div>' +
+        '<div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:14.5px">' + (f.bullets || []).map(function (b2) { return '<span>· ' + esc(b2) + '</span>'; }).join('') + '</div></div>'));
+    });
+    $('metaFrase').textContent = plano.plano.meta_frase || '';
+    show('s-plano');
+  }
+  $('planoBtn').onclick = rCamp;
+
+  function rCamp() {
+    var c = plano.campanha;
+    $('campNome').textContent = c.nome; $('campDesc').textContent = c.descricao;
+    $('funil').innerHTML = (c.funil || []).map(function (f) { return factRow(f.label, f.valor); }).join('');
+    $('campNota').textContent = c.estimativa_nota || '';
+    $('cpr').innerHTML = factRow('Custo', c.custo_valor + (c.custo_nota ? ' · ' + c.custo_nota : '')) + factRow('No ar em', c.prazo) + factRow('Resultado', c.resultado);
+    $('fazemos').innerHTML = (c.o_que_fazemos || []).map(function (x) { return '<span>✓ ' + esc(x) + '</span>'; }).join('');
+    $('papel').textContent = c.seu_papel || '';
+    $('ajustePanel').style.display = 'none'; $('campErr').textContent = '';
+    show('s-camp'); track('viu_campanha');
+  }
+  $('ajustarBtn').onclick = function () {
+    var p = $('ajustePanel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    if (!$('chips').children.length) ['Prefiro outra estratégia', 'Mudar a recompensa', 'Mudar a mensagem'].forEach(function (t) {
+      var ch = el('<button class="chip">' + t + '</button>');
+      ch.onclick = function () { ch.classList.toggle('on'); };
+      $('chips').appendChild(ch);
+    });
+  };
+  $('gerarNovaBtn').onclick = function () {
+    var partes = Array.prototype.filter.call($('chips').children, function (n) { return n.classList.contains('on'); }).map(function (n) { return n.textContent; });
+    var txt = $('ajusteTxt').value.trim(); if (txt) partes.push(txt);
+    if (!partes.length) { $('campErr').textContent = 'Escolha uma opção ou escreva o que quer mudar.'; return; }
+    fetchPlano(partes.join('. '), this, rCamp);
+  };
+  $('aprovarBtn').onclick = function () { track('aprovou_estrategia'); post('/sessao', { status: 'estrategia_aprovada' }).catch(function () {}); rPrep(); };
+
+  function rPrep() {
+    var c = plano.campanha; $('prepEyebrow').textContent = c.nome;
+    var tarefas = (c.o_que_fazemos || []).slice(0, 5); if (!tarefas.length) tarefas = ['Preparando tudo'];
+    var box = $('prepTasks'); box.innerHTML = ''; $('prepBtn').style.visibility = 'hidden'; $('prepBar').style.width = '0';
+    tarefas.forEach(function (t) {
+      box.appendChild(el('<div style="display:flex;align-items:center;gap:12px;font-size:15.5px;color:#D7E0DA"><span class="spin"></span><span>' + esc(t) + '…</span></div>'));
+    });
+    show('s-prep');
+    tarefas.forEach(function (t, i) {
+      setTimeout(function () {
+        var row = box.children[i]; row.firstChild.replaceWith(el('<span class="check">✓</span>')); row.style.color = '#fff';
+        $('prepBar').style.width = Math.round(((i + 1) / tarefas.length) * 100) + '%';
+        if (i === tarefas.length - 1) $('prepBtn').style.visibility = 'visible';
+      }, 1700 * (i + 1));
+    });
+  }
+  $('prepBtn').onclick = rPecas;
+
+  var ICONES = { whatsapp: 'WhatsApp', instagram: 'Instagram', link: 'Link de indicação' };
+  function rPecas() {
+    var c = plano.campanha, box = $('pecasBox'); box.innerHTML = '';
+    (c.pecas || []).forEach(function (p) {
+      var d = el('<div class="glass"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">' + esc(p.titulo || ICONES[p.tipo] || 'Peça') + '</b><span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#EFF3F0;color:var(--sub)">Prévia</span></div>' +
+        '<div style="margin-top:10px;border-radius:14px;background:#F3F7F4;border:1px solid var(--line);padding:14px;font-size:14.5px;line-height:1.5;white-space:pre-wrap">' + esc(p.texto) + '</div>' +
+        '<button class="chip" style="margin-top:12px">Aprovar</button></div>');
+      var b2 = d.querySelector('button');
+      b2.onclick = function () { b2.classList.toggle('on'); b2.textContent = b2.classList.contains('on') ? '✓ Aprovada' : 'Aprovar'; };
+      box.appendChild(d);
+    });
+    $('pecasResumo').innerHTML = factRow('Custo', c.custo_valor) + factRow(c.funil && c.funil[0] ? c.funil[0].label : 'Base', c.funil && c.funil[0] ? c.funil[0].valor : '') + factRow('Resultado esperado', c.resultado);
+    show('s-pecas'); track('viu_pecas');
+  }
+
+  var holdT = null, holdP = 0;
+  function holdStart(e) { e.preventDefault(); holdT = setInterval(function () { holdP += 5; $('holdFill').style.width = Math.min(100, holdP) + '%'; if (holdP >= 100) { holdStop(); holdOk(); } }, 100); }
+  function holdStop() { clearInterval(holdT); holdT = null; holdP = 0; $('holdFill').style.width = '0'; }
+  function holdOk() {
+    track('aprovou_pecas'); post('/sessao', { status: 'campanha_aprovada' }).catch(function () {});
+    $('holdBtn').style.display = 'none'; $('holdNota').textContent = 'Campanha aprovada e registrada. A ativação é o próximo passo: nada foi ao ar.';
+    var b2 = el('<button class="btn k" style="align-self:center;margin-top:10px">Ir para o início →</button>'); b2.onclick = rHome;
+    $('holdNota').after(b2);
+  }
+  $('holdBtn').addEventListener('pointerdown', holdStart);
+  $('holdBtn').addEventListener('pointerup', function () { if (holdT) holdStop(); });
+  $('holdBtn').addEventListener('pointerleave', function () { if (holdT) holdStop(); });
+
+  function rHome() {
+    var nome = (contexto.nome || '').split(' ')[0];
+    var agora = new Date(), hora = agora.getHours();
+    $('homeData').textContent = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    $('homeTitulo').textContent = (hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite') + (nome ? ', ' + nome : '') + '.';
+    var c = plano && plano.campanha;
+    $('homeCards').innerHTML = '';
+    if (c) $('homeCards').appendChild(el('<div class="glass"><div class="eyebrow" style="color:var(--g)">Campanha aprovada</div><b style="display:block;font-size:18px;margin-top:6px">' + esc(c.nome) + '</b><div style="margin-top:4px;font-size:14px;color:var(--sub)">Aguardando ativação · ' + esc(c.resultado) + '</div></div>'));
+    if (plano) $('homeCards').appendChild(el('<div class="glass"><div class="eyebrow" style="color:var(--g)">Rumo à meta</div><b style="display:block;font-size:18px;margin-top:6px">' + esc(plano.plano.meta_frase || '') + '</b></div>'));
+    $('homeCards').appendChild(el('<div class="glass"><div class="eyebrow" style="color:var(--g)">Diagnóstico</div><b style="display:block;font-size:18px;margin-top:6px">Completo ✓</b><div style="margin-top:4px;font-size:14px;color:var(--sub)">Ligação, materiais e leitura prontos.</div></div>'));
+    show('s-home'); track('viu_home');
+  }
 })();

@@ -58,6 +58,15 @@ label.f input{margin-top:8px;width:100%;height:52px;border-radius:14px;backgroun
 .fact{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-top:1px solid rgba(12,18,14,.07);font-size:15px}.fact:first-child{border-top:0}
 .fact span{color:var(--sub)}.fact b{text-align:right}
 .dark .fact{border-top-color:rgba(255,255,255,.1)}.dark .fact span{color:#9FB0A5}.dark .fact b{color:#fff}
+.spin{width:18px;height:18px;flex:none;border-radius:50%;border:2.5px solid rgba(255,255,255,.25);border-top-color:var(--gl);animation:rot 1s linear infinite}
+.check{width:18px;height:18px;flex:none;border-radius:50%;background:var(--gl);color:var(--ink);display:flex;align-items:center;justify-content:center;font:800 12px Inter}
+@keyframes rot{to{transform:rotate(360deg)}}
+.cam{border-radius:20px;border:1.5px solid var(--line);background:rgba(255,255,255,.8);padding:18px;cursor:pointer}
+.cam.sel{border-color:var(--g);box-shadow:0 0 0 2px rgba(11,138,60,.25)}
+.cam .selo{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#EFF3F0;color:var(--sub)}
+.cam.rec .selo{background:#0B8A3C;color:#fff}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:500 14px Inter;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -162,7 +171,92 @@ label.f input{margin-top:8px;width:100%;height:52px;border-radius:14px;backgroun
   <div class="cards" id="revCards"></div>
   <div class="eyebrow" style="margin-top:26px">O que eu entendi</div>
   <div style="margin-top:10px;padding:4px 16px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)" id="facts"></div>
-  <p style="margin:18px 0 4px;color:#9FB0A5;font-size:14px">O próximo passo é o plano completo em cima dessa leitura.</p>
+  <div class="sp"></div>
+  <div class="err" id="planoErr" style="text-align:center"></div>
+  <button class="btn g" id="revBtn" style="align-self:center">Ver como chegar lá →</button>
+</div></section>
+
+<!-- 5. ESCOLHA -->
+<section class="scr light" id="s-escolha"><div class="col" style="text-align:left;align-items:stretch">
+  <div class="eyebrow" style="color:var(--g)">Os caminhos</div>
+  <h1 style="margin-top:8px;font-size:32px;line-height:1.1;font-weight:800">Três caminhos. Escolha um.</h1>
+  <p style="margin:10px 0 0;color:var(--sub);font-size:16px;line-height:1.5">O recomendado chega mais rápido com o tempo que você tem.</p>
+  <div id="camCards" style="margin-top:20px;display:flex;flex-direction:column;gap:12px"></div>
+  <div class="sp"></div>
+  <button class="btn k" id="escolherBtn" style="align-self:center">Escolher →</button>
+</div></section>
+
+<!-- 6. PLANO -->
+<section class="scr light" id="s-plano"><div class="col" style="text-align:left;align-items:stretch">
+  <div class="eyebrow" style="color:var(--g)" id="planoEyebrow">Seu plano</div>
+  <h1 style="margin-top:8px;font-size:32px;line-height:1.1;font-weight:800">Tudo o que vamos fazer juntos.</h1>
+  <p style="margin:10px 0 0;color:var(--sub);font-size:16px;line-height:1.5">A gente cuida do negócio como um todo, uma frente de cada vez. Quando uma dá resultado, a gente passa para a próxima.</p>
+  <div id="fases" style="margin-top:20px;display:flex;flex-direction:column;gap:12px"></div>
+  <div style="margin-top:14px;border-radius:18px;background:#13261B;color:#fff;padding:18px">
+    <div class="eyebrow">Onde a gente chega</div>
+    <div style="font:800 22px Fustat,Inter;margin-top:6px" id="metaFrase"></div>
+    <div style="margin-top:8px;font-size:13px;color:#C9D4CC">A ordem pode mudar conforme os resultados. O ritmo é você quem decide.</div>
+  </div>
+  <div class="sp"></div>
+  <button class="btn k" id="planoBtn" style="align-self:center">Começar pela primeira campanha →</button>
+</div></section>
+
+<!-- 7. CAMPANHA -->
+<section class="scr light" id="s-camp"><div class="col" style="text-align:left;align-items:stretch">
+  <div class="eyebrow" style="color:var(--g)">Sua primeira campanha</div>
+  <h1 style="margin-top:8px;font-size:30px;line-height:1.12;font-weight:800" id="campNome"></h1>
+  <p style="margin:10px 0 0;color:var(--sub);font-size:16px;line-height:1.5" id="campDesc"></p>
+  <div class="glass" style="margin-top:18px"><b style="font-size:15px">Como funciona</b><div id="funil" style="margin-top:6px"></div><div style="margin-top:10px;font-size:13px;color:var(--sub)" id="campNota"></div></div>
+  <div class="glass" style="margin-top:12px"><b style="font-size:15px">Custo, prazo e resultado</b><div id="cpr" style="margin-top:6px"></div></div>
+  <div class="glass" style="margin-top:12px"><b style="font-size:15px">O que a gente faz</b><div id="fazemos" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:15px"></div></div>
+  <div style="margin-top:12px;border-radius:18px;background:#13261B;color:#fff;padding:18px">
+    <div class="eyebrow">O seu papel</div>
+    <div style="margin-top:6px;font-size:16px;font-weight:700" id="papel"></div>
+    <div style="margin-top:6px;font-size:13px;color:#C9D4CC">Só isso. O resto é com a gente.</div>
+  </div>
+  <div class="sp"></div>
+  <div class="err" id="campErr" style="text-align:center"></div>
+  <button class="btn g" id="aprovarBtn" style="align-self:center">Aprovar esta estratégia</button>
+  <button class="link" id="ajustarBtn" style="align-self:center;color:var(--sub)">Quero ajustar algo</button>
+  <div style="font-size:13px;color:var(--sub);text-align:center;margin-top:2px">Nada vai ao ar sem a sua aprovação.</div>
+  <div class="glass" id="ajustePanel" style="display:none;margin-top:12px">
+    <b style="font-size:15px">O que você quer mudar?</b>
+    <div style="margin-top:4px;font-size:13px;color:var(--sub)">Fale do seu jeito. O Nexus monta uma nova estratégia.</div>
+    <div id="chips" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px"></div>
+    <textarea id="ajusteTxt" placeholder="Ou escreva aqui…" style="margin-top:12px;width:100%;min-height:72px;border-radius:14px;border:1px solid var(--line);padding:12px 14px;font:15px Inter;color:var(--ink);resize:vertical"></textarea>
+    <button class="btn k" id="gerarNovaBtn" style="height:50px;font-size:16px;margin-top:12px">Gerar nova estratégia</button>
+  </div>
+</div></section>
+
+<!-- 8. PREPARANDO -->
+<section class="scr dark" id="s-prep"><div class="col" style="text-align:left;align-items:stretch">
+  <div class="eyebrow" id="prepEyebrow"></div>
+  <h1 style="margin-top:10px;font-size:30px;line-height:1.12;font-weight:800">Preparando sua campanha</h1>
+  <div id="prepTasks" style="margin-top:24px;display:flex;flex-direction:column;gap:14px"></div>
+  <div style="margin-top:22px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden"><div id="prepBar" style="height:100%;width:0;background:var(--gl);transition:width .6s"></div></div>
+  <div class="sp"></div>
+  <button class="btn g" id="prepBtn" style="align-self:center;visibility:hidden">Ver as peças prontas →</button>
+</div></section>
+
+<!-- 9. PEÇAS -->
+<section class="scr light" id="s-pecas"><div class="col" style="text-align:left;align-items:stretch">
+  <div class="eyebrow" style="color:var(--g)">Tudo pronto</div>
+  <h1 style="margin-top:8px;font-size:30px;line-height:1.12;font-weight:800">Revise as peças.</h1>
+  <p style="margin:10px 0 0;color:var(--sub);font-size:16px;line-height:1.5">Aprove cada peça. Para mudar alguma, volte e peça o ajuste na estratégia.</p>
+  <div id="pecasBox" style="margin-top:18px;display:flex;flex-direction:column;gap:12px"></div>
+  <div class="glass" style="margin-top:12px;padding:8px 18px" id="pecasResumo"></div>
+  <div class="sp"></div>
+  <button class="btn g" id="holdBtn" style="align-self:center;position:relative;overflow:hidden"><span id="holdFill" style="position:absolute;inset:0;width:0;background:rgba(12,18,14,.18)"></span><span style="position:relative">Segure: aprovar tudo</span></button>
+  <div style="font-size:13px;color:var(--sub);text-align:center;margin-top:6px" id="holdNota">Segure por 2 segundos</div>
+</div></section>
+
+<!-- 10. INÍCIO -->
+<section class="scr light" id="s-home"><div class="col" style="text-align:left;align-items:stretch">
+  <div class="eyebrow" style="color:var(--sub)" id="homeData"></div>
+  <h1 style="margin-top:8px;font-size:32px;line-height:1.1;font-weight:800" id="homeTitulo">Tudo certo.</h1>
+  <p style="margin:10px 0 0;color:var(--sub);font-size:16px;line-height:1.5">Sua campanha está aprovada e registrada. A ativação de verdade é o próximo passo: nada foi ao ar ainda.</p>
+  <div id="homeCards" style="margin-top:20px;display:flex;flex-direction:column;gap:12px"></div>
+  <div style="margin-top:14px;font-size:13px;color:var(--sub)">Prévia do seu painel. Os números reais aparecem quando a campanha estiver no ar.</div>
 </div></section>
 
 <audio id="outAudio" playsinline autoplay hidden></audio>
